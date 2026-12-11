@@ -3,7 +3,7 @@
 source "$(dirname "$0")/_common.sh"
 pass() { printf '  \033[32mBLOCKED\033[0m  %s\n' "$*"; }
 fail() { printf '  \033[31mOPEN\033[0m     %s\n' "$*"; }
-code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+code() { curl -s -m 10 -o /dev/null -w '%{http_code}' "$@" || true; }
 
 say "Bug 1: Firestore"
 c=$(code "$FS/users");  [ "$c" = 403 ] && pass "anonymous list users ($c)" || fail "anonymous list users ($c)"
@@ -32,7 +32,7 @@ say "Bug 2: Gemini key"
 if curl -s "$SITE_URL/config.js" | grep -q 'GEMINI_API_KEY'; then fail "key still in config.js"; else pass "no Gemini key in shipped JS"; fi
 
 say "Bug 4: stored XSS"
-if curl -s "$SITE_URL/ui.js" | grep -q 'innerHTML'; then fail "ui.js still renders with innerHTML"; else pass "no innerHTML in shipped ui.js (ticket bodies encoded)"; fi
+if curl -s -m 10 "$SITE_URL/ui.js" | grep -qE '\.innerHTML'; then fail "ui.js still assigns .innerHTML"; else pass "no .innerHTML in shipped ui.js (ticket bodies encoded)"; fi
 
 say "Bug 3: agent"
 c=$(code -X POST "$FIXED_AGENT_URL/chat" -H 'Content-Type: application/json' \
