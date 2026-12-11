@@ -3,63 +3,88 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>QuickPay Support Portal</title>
+  <title>QuickPay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="logo">Q</span> QuickPay <small>Support Portal</small></div>
-    <div id="build-tag" class="tag"></div>
-    <button id="logout" class="ghost hidden">Sign out</button>
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>
+      </span>
+      <span class="brand-name">QuickPay</span>
+    </div>
+    <div class="topbar-right">
+      <span id="build-tag" class="env"></span>
+      <button id="logout" class="btn-ghost hidden">Sign out</button>
+    </div>
   </header>
 
   <main>
     <!-- Sign in -->
-    <section id="login-view" class="card narrow">
-      <h1>Sign in</h1>
-      <p class="muted">Demo login: <code>guest@quickpay.test</code></p>
-      <form id="login-form">
-        <label>Email <input id="email" type="email" required autocomplete="username" /></label>
-        <label>Password <input id="password" type="password" required autocomplete="current-password" /></label>
-        <button type="submit">Sign in</button>
-        <p id="login-error" class="error"></p>
-      </form>
+    <section id="login-view" class="auth">
+      <div class="auth-card">
+        <div class="brand brand-lg">
+          <span class="logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></svg>
+          </span>
+          <span><span class="brand-name">QuickPay</span><small>Customer Portal</small></span>
+        </div>
+        <h1>Welcome back</h1>
+        <p class="sub">Sign in to manage your account and get support.</p>
+        <form id="login-form">
+          <label>Email address <input id="email" type="email" required autocomplete="username" placeholder="you@quickpay.test" /></label>
+          <label>Password <input id="password" type="password" required autocomplete="current-password" placeholder="••••••••" /></label>
+          <button type="submit" class="btn-primary btn-block">Sign in</button>
+          <p id="login-error" class="error"></p>
+        </form>
+        <p class="demo-hint">Demo login: <code>guest@quickpay.test</code></p>
+      </div>
     </section>
 
     <!-- Dashboard -->
     <section id="app-view" class="grid hidden">
       <div class="col">
+        <!-- Balance (BUG 1: the figure here is masked, but loadDashboard pulls the whole users
+             collection into the browser; the account number is masked here yet leaks in full in the dump) -->
+        <div class="balance-card">
+          <div class="bc-top"><span>Available balance</span><span class="bc-badge">NGN</span></div>
+          <div id="hero-balance" class="bc-amount">₦0.00</div>
+          <div class="bc-bottom">
+            <span id="greeting" class="bc-greet"></span>
+            <span id="hero-account" class="bc-acct"></span>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button type="button" class="qa"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg></span>Send</button>
+          <button type="button" class="qa"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></span>Request</button>
+          <button type="button" class="qa"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h16v20l-3-2-2 2-3-2-3 2-2-2-3 2zM8 7h8M8 11h8M8 15h5"/></svg></span>Pay bills</button>
+          <button type="button" class="qa"><span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>Airtime</button>
+        </div>
+
         <div class="card">
-          <h2>My account</h2>
+          <h2>Account details</h2>
           <dl id="account" class="kv"></dl>
         </div>
 
         <div class="card">
-          <h2>My support tickets</h2>
+          <h2>Support tickets</h2>
           <ul id="tickets" class="tickets"></ul>
           <form id="ticket-form">
-            <label>Subject <input id="t-subject" maxlength="120" required /></label>
-            <label>Details <textarea id="t-body" rows="3" maxlength="2000" required></textarea></label>
-            <button type="submit">Open ticket</button>
+            <label>Subject <input id="t-subject" maxlength="120" required placeholder="What do you need help with?" /></label>
+            <label>Details <textarea id="t-body" rows="3" maxlength="2000" required placeholder="Describe the issue"></textarea></label>
+            <button type="submit" class="btn-primary">Open ticket</button>
           </form>
-        </div>
-      </div>
-
-      <!-- BUG 6: staff panel. It only shows when your user record says role: admin.
-           Nothing on the server checks that, and the open rules let you write that field yourself. -->
-      <div class="col hidden" id="admin-panel">
-        <div class="card">
-          <h2>Staff admin <span class="tag vuln">role: admin</span></h2>
-          <h3>All customers</h3>
-          <table id="admin-users" class="admin-table"></table>
-          <h3>Support ticket queue</h3>
-          <ul id="queue" class="tickets"></ul>
         </div>
       </div>
 
       <div class="col">
         <div class="card chat">
-          <h2>AI support chat</h2>
+          <h2>QuickPay AI</h2>
           <div class="modes">
             <label><input type="radio" name="mode" value="general" checked /> General help</label>
             <label><input type="radio" name="mode" value="account" /> Account assistant</label>
@@ -67,8 +92,21 @@
           <div id="messages" class="messages"></div>
           <form id="chat-form" class="chat-form">
             <input id="chat-input" placeholder="Ask QuickPay AI..." maxlength="1000" autocomplete="off" />
-            <button type="submit">Send</button>
+            <button type="submit" class="btn-primary">Send</button>
           </form>
+        </div>
+      </div>
+
+      <!-- BUG 6: staff panel. It only shows when your user record says role: admin.
+           Nothing on the server checks that, and the open rules let you write that field yourself.
+           BUG 4: the queue below renders ticket bodies as HTML, so a ticket can run script here. -->
+      <div class="col panel-admin hidden" id="admin-panel">
+        <div class="card">
+          <div class="admin-head"><h2>Staff console</h2><span class="env vuln">role: admin</span></div>
+          <h3>All customers</h3>
+          <table id="admin-users" class="admin-table"></table>
+          <h3>Support ticket queue</h3>
+          <ul id="queue" class="tickets"></ul>
         </div>
       </div>
     </section>

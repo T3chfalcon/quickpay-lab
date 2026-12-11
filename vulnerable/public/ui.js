@@ -19,28 +19,43 @@ export function showApp(signedIn) {
 }
 
 export function renderAccount(acct) {
-  const dl = $("account");
-  dl.replaceChildren();
+  const greet = $("greeting"), heroBal = $("hero-balance"), heroAcct = $("hero-account"), dl = $("account");
+  if (dl) dl.replaceChildren();
   if (!acct) {
-    const dd = document.createElement("dd");
-    dd.textContent = "No account record found.";
-    dl.append(dd);
+    if (greet) greet.textContent = "";
+    if (heroBal) heroBal.textContent = "₦0.00";
+    if (heroAcct) heroAcct.textContent = "";
+    if (dl) {
+      const dd = document.createElement("dd");
+      dd.textContent = "No account record found.";
+      dl.append(dd);
+    }
     return;
   }
+  if (greet) greet.textContent = acct.name ? "Hi, " + acct.name.split(" ")[0] : "Welcome back";
+  if (heroBal) heroBal.textContent = formatNaira(acct.balance);
+  if (heroAcct) heroAcct.textContent = maskAccount(acct.accountNo);
   const rows = [
-    ["Name", acct.name],
+    ["Account name", acct.name],
     ["Email", acct.email],
     ["Phone", acct.phone],
-    ["Account no.", acct.accountNo],
-    ["Balance", formatNaira(acct.balance)],
+    ["Account number", acct.accountNo],
+    ["Available balance", formatNaira(acct.balance)],
   ];
-  for (const [k, v] of rows) {
+  if (dl) for (const [k, v] of rows) {
     const dt = document.createElement("dt");
     const dd = document.createElement("dd");
     dt.textContent = k;
     dd.textContent = v ?? "-";
     dl.append(dt, dd);
   }
+}
+
+// Mask the account number in the UI (the dump in Bug 1 still leaks it in full).
+function maskAccount(no) {
+  if (!no) return "";
+  const s = String(no);
+  return "•••• " + s.slice(-4);
 }
 
 export function renderTickets(tickets) {
@@ -143,7 +158,7 @@ export function chatMode() {
 
 export function formatNaira(n) {
   if (typeof n !== "number") return n;
-  return "NGN " + n.toLocaleString("en-NG");
+  return "₦" + n.toLocaleString("en-NG");
 }
 
 export const SUPPORT_PROMPT =
