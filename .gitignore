@@ -1,0 +1,9 @@
+node_modules/
+.firebaserc
+.firebase/
+attacks/lab.env
+*-adminsdk-*.json
+firebase-debug.log
+
+# Internal planning / speaker + organiser notes. Not for the public repo.
+CLAUDE.md

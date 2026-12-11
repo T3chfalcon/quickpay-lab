@@ -1,0 +1,14 @@
+rules_version = '2';
+
+// BUG 1: wide open.
+// "Start in test mode" in the console today gives you a time-boxed version of this:
+//   allow read, write: if request.time < timestamp.date(YYYY, MM, DD);
+// Same thing until that date: anyone on the internet can read and write every document.
+// For the lab we use the plain version so it never expires mid-demo.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}

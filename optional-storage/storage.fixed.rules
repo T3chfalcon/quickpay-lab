@@ -1,0 +1,14 @@
+rules_version = '2';
+
+// Owners read their own invoices. Internal files are server-only (Admin SDK bypasses rules).
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /invoices/{uid}/{file} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

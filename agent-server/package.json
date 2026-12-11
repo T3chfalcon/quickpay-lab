@@ -1,0 +1,18 @@
+{
+  "name": "quickpay-agent-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bug 3 of the QuickPay lab: an over-privileged AI agent and its least-privilege fix.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "vulnerable": "node vulnerable.js",
+    "fixed": "node fixed.js",
+    "start": "node fixed.js"
+  },
+  "dependencies": {
+    "@google-cloud/secret-manager": "^8.0.0",
+    "express": "^5.0.0",
+    "firebase-admin": "^14.5.0"
+  }
+}

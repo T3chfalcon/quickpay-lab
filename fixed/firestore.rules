@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// FIX 1: default deny, then open only what each signed-in user needs.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // A user can read their own record. Nobody writes it from a client.
+    // Note the trap: "allow read, write: if request.auth.uid == userId" stops the data dump
+    // but still lets me set my OWN balance to 10,000,000. Balances change on the server only.
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    // Tickets: read your own, create your own, with a strict shape. No edits or deletes.
+    match /tickets/{ticketId} {
+      allow read: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid', 'subject', 'body', 'status', 'createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() > 0
+        && request.resource.data.subject.size() <= 120
+        && request.resource.data.body is string
+        && request.resource.data.body.size() <= 2000
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // Anything not matched above is denied by default.
+  }
+}
