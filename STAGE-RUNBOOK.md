@@ -55,7 +55,7 @@ Use the plain form if someone just moved a balance. Use `RESET=1` between runs o
 
 ## Part 0: the app
 
-Open the portal. Sign in as `guest@quickpay.test`.
+Open `https://<project>.web.app`. It is now a polished QuickPay marketing homepage. Click **Sign in** (the app lives at `/portal.html`) and log in as `guest@quickpay.test`. Good opening line: "Looks like a real product. Let's see what the login is actually protecting."
 
 Say: "It has a login page. Most people stop there. Let's see what the login page is actually protecting."
 

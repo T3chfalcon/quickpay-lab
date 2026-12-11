@@ -1,6 +1,6 @@
 # Follow along: QuickPay lab
 
-Portal: `https://PROJECT_ID.web.app`
+Homepage: `https://PROJECT_ID.web.app`  ·  App (Sign in): `https://PROJECT_ID.web.app/portal.html`
 
 Everything here targets a lab built for this session. Only test apps you own or have written permission to test.
 
@@ -40,7 +40,7 @@ A payment-processor secret and a webhook signing secret, world-readable. Moving 
 
 ## 3. Find the Gemini key (no login)
 
-Open the portal > F12 > Sources > `config.js`. Or:
+Open the app (`/portal.html`, or click Sign in from the homepage) > F12 > Sources > `config.js`. Or:
 
 ```bash
 curl -s https://PROJECT_ID.web.app/config.js | grep GEMINI

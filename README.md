@@ -72,7 +72,7 @@ cd ..
 FIREBASE_API_KEY=AIza... FIREBASE_PROJECT_ID=quickpay-vuln-lab node seed/seed.mjs
 ```
 
-Open `https://<project>.web.app` and sign in as `guest@quickpay.test` with the seed password (default `DevFest-Lab-2026`).
+Open `https://<project>.web.app` (a marketing homepage) and click **Sign in**, or go straight to `https://<project>.web.app/portal.html`. Sign in as `guest@quickpay.test` with the seed password (default `DevFest-Lab-2026`). The app's `config.js`, `app.js` and `ui.js` stay at the site root, so the attack scripts are unchanged.
 
 ### 4. Vulnerable agent server (Bug 3)
 
