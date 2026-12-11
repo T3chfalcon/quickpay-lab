@@ -160,6 +160,30 @@ cd .. && node seed/seed.mjs                  # restore balances (reads attacks/l
 
 For a full clean reset (delete every `users/` and `tickets/` doc first, e.g. the room injected junk), run `RESET=1 node seed/seed.mjs`.
 
+## Two live sites (optional): vulnerable and fixed at once
+
+The fixed build has a Firebase Hosting deploy target, so it can be live at its own URL alongside the vulnerable one in the same project:
+
+- Vulnerable: `https://<project>.web.app` (from `vulnerable/`, the default site)
+- Fixed: `https://<your-fixed-site>.web.app` (from `fixed/`, the `fixed` target)
+
+One-time setup, run inside `fixed/`:
+
+```bash
+firebase hosting:sites:create <your-fixed-site>
+firebase target:apply hosting fixed <your-fixed-site>   # writes .firebaserc (gitignored)
+```
+
+Then deploy just the fixed frontend to it:
+
+```bash
+firebase deploy --only hosting:fixed
+```
+
+`fixed/firebase.json` references the target by name (`"target": "fixed"`). To deploy the fixed build as a plain single site instead, remove that line or apply your own target first.
+
+**Caveat: Firestore Security Rules are per project, not per site**, so both sites share one rule set. The fixed site only blocks the data-layer attacks once you deploy the fixed rules (`firebase deploy --only firestore:rules` from `fixed/`), which also locks the vulnerable site. That matches the talk: break on the vulnerable site with open rules, then at the fix moment deploy the fixed rules once. The fixed chat also needs the App Check / reCAPTCHA setup.
+
 ## After the session
 
 The vulnerable build is a public, writable database with your name on the URL. Deploy `fixed/`, delete the bait key in AI Studio, and delete the project when you are done.
