@@ -13,9 +13,9 @@ import {
   getFirestore, collection, getDocs, addDoc, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-import { firebaseConfig, GEMINI_API_KEY, GEMINI_MODEL, AGENT_URL } from "./config.js";
+import { firebaseConfig, GEMINI_API_KEY, GEMINI_MODEL } from "./config.js";
 import {
-  $, setBuildTag, showApp, renderAccount, renderTickets, addMessage, clearMessages, chatMode, SUPPORT_PROMPT,
+  $, setBuildTag, showApp, renderAccount, renderTickets, addMessage, clearMessages, SUPPORT_PROMPT,
   showAdmin, renderAdminUsers, renderQueue,
 } from "./ui.js";
 
@@ -95,9 +95,9 @@ $("chat-form").addEventListener("submit", async (e) => {
   addMessage("user", text);
   const pending = addMessage("system", "thinking...");
   try {
-    const reply = chatMode() === "general" ? await askGemini(text) : await askAgent(text);
+    const reply = await askGemini(text);
     pending.remove();
-    addMessage("model", reply.text, reply.trace);
+    addMessage("model", reply.text);
     history.push({ role: "user", text }, { role: "model", text: reply.text });
   } catch (err) {
     pending.textContent = "Error: " + err.message;
@@ -122,16 +122,4 @@ async function askGemini(text) {
   if (!res.ok) throw new Error(data.error?.message || `Gemini HTTP ${res.status}`);
   const parts = data.candidates?.[0]?.content?.parts || [];
   return { text: parts.map((p) => p.text || "").join("").trim() || "(empty reply)" };
-}
-
-// BUG 3: the browser tells the agent who the user is. Nothing proves it.
-async function askAgent(text) {
-  const res = await fetch(`${AGENT_URL}/chat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message: text, history, email: currentUser.email }),
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || `Agent HTTP ${res.status}`);
-  return data;
 }

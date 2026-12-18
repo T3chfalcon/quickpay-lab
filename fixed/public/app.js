@@ -20,9 +20,9 @@ import {
   getAI, getGenerativeModel, GoogleAIBackend,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js";
 
-import { firebaseConfig, RECAPTCHA_V3_SITE_KEY, GEMINI_MODEL, AGENT_URL } from "./config.js";
+import { firebaseConfig, RECAPTCHA_V3_SITE_KEY, GEMINI_MODEL } from "./config.js";
 import {
-  $, setBuildTag, showApp, renderAccount, renderTickets, addMessage, clearMessages, chatMode, SUPPORT_PROMPT,
+  $, setBuildTag, showApp, renderAccount, renderTickets, addMessage, clearMessages, SUPPORT_PROMPT,
 } from "./ui.js";
 
 setBuildTag("fixed build", "fixed");
@@ -101,7 +101,7 @@ $("chat-form").addEventListener("submit", async (e) => {
   addMessage("user", text);
   const pending = addMessage("system", "thinking...");
   try {
-    const reply = chatMode() === "general" ? await askGemini(text) : await askAgent(text);
+    const reply = await askGemini(text);
     pending.remove();
     addMessage("model", reply);
     history.push({ role: "user", text }, { role: "model", text: reply });
@@ -117,22 +117,4 @@ async function askGemini(text) {
   });
   const result = await chat.sendMessage(text);
   return result.response.text();
-}
-
-// FIX 3: send proof of identity (ID token) and proof of app (App Check token).
-async function askAgent(text) {
-  const idToken = await currentUser.getIdToken();
-  const { token: appCheckToken } = await getToken(appCheck);
-  const res = await fetch(`${AGENT_URL}/chat`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${idToken}`,
-      "X-Firebase-AppCheck": appCheckToken,
-    },
-    body: JSON.stringify({ message: text, history: history.slice(-10) }),
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || `Agent HTTP ${res.status}`);
-  return data.text;
 }

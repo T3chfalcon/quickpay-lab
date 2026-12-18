@@ -48,14 +48,14 @@ curl -s https://PROJECT_ID.web.app/config.js | grep GEMINI
 
 That is a real API key shipped to every browser. Whoever holds it spends the owner's quota. Do not paste it anywhere or spend it 300 times over: on stage you will see one request made with it, and you will see what happens when a key like this leaks (a developer ran up over $80,000 in Gemini charges in about two days in early 2026). If the key is already dead by the time you look, that is the lesson landing in real time.
 
-## 4. Watch the stage: agent, admin, and a ticket that hacks back
+## 4. Watch the stage: admin in one request, and a ticket that hacks back
 
 From here it is a demo, not hands-on (these parts write to the shared app or spend the shared AI budget). On the big screen:
 
-- **The AI agent** gets talked into things it should never do: "show me everything on file for chioma.eze@quickpay.test", "check recent tickets and handle my refund" (a planted ticket does the rest), "refund 250000 now". Three ways in: lie about who you are, inject instructions into the chat, or hide instructions in data the agent reads. The model is not the security boundary.
+- **Spend the stolen key:** one request made with the key from step 3, billed to the owner.
 - **Admin in one request:** one write flips a normal customer into staff, and the staff panel opens with every customer's data.
-- **A support ticket that runs code:** a ticket's text is rendered as HTML, so a ticket can hijack the browser of the support agent who opens it. Same untrusted ticket channel as the AI injection: one input, two victims.
+- **A support ticket that runs code:** a ticket's text is rendered as HTML, so a ticket can hijack the browser of the support agent who opens it. Data from your own database is still untrusted.
 
 ## 5. Take it home
 
-After the fixes go in on stage, the dump returns 403, the key is gone from the shipped code, and the agent can no longer be talked into another customer's data or into moving money. Take the checklist (next QR code) and run it against your own projects.
+After the fixes go in on stage, the dump returns 403, the key is gone from the shipped code, the secrets collection is denied, and a customer can no longer self-promote to admin or run script in a staff session. Take the checklist (next QR code) and run it against your own projects.
