@@ -22,13 +22,13 @@ c=$(code -H "Authorization: Bearer $TOKEN" "$FS/users/$UID_")
 say "Lab 2: Gemini key"
 if curl -s "$SITE_URL/config.js" | grep -q 'GEMINI_API_KEY'; then fail "key still in config.js"; else pass "no Gemini key in shipped JS"; fi
 
-say "Lab 3: internal config collection (secrets)"
+say "Lab 3: stored XSS"
+if curl -s -m 10 "$SITE_URL/ui.js" | grep -qE '\.innerHTML'; then fail "ui.js still assigns .innerHTML"; else pass "no .innerHTML in shipped ui.js (ticket bodies encoded)"; fi
+
+say "Lab 4: internal config collection (secrets)"
 c=$(code "$FS/app_config/secrets"); [ "$c" = 403 ] && pass "anonymous read app_config/secrets ($c)" || fail "anonymous read app_config/secrets ($c)"
 
-say "Lab 4: self-service admin"
+say "Lab 5: self-service admin"
 c=$(code -X PATCH -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   "$FS/users/$UID_?updateMask.fieldPaths=role" --data '{"fields":{"role":{"stringValue":"admin"}}}')
 [ "$c" = 403 ] && pass "guest writes own role ($c)" || fail "guest writes own role ($c)"
-
-say "Lab 5: stored XSS"
-if curl -s -m 10 "$SITE_URL/ui.js" | grep -qE '\.innerHTML'; then fail "ui.js still assigns .innerHTML"; else pass "no .innerHTML in shipped ui.js (ticket bodies encoded)"; fi
