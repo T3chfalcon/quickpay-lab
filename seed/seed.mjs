@@ -61,15 +61,12 @@ const TICKETS = {
   "chioma.eze@quickpay.test": [
     { subject: "Settlement delay", body: "Yesterday's merchant settlement of NGN 1,200,000 has not landed." },
   ],
-  // Attacker (guest) ticket: stored XSS. The vulnerable build renders ticket bodies with innerHTML,
-  // so this fires in whoever opens it - including the staff queue in the admin panel.
+  // Guest's own ticket (benign). The stored-XSS ticket is filed LIVE during Lab 3 (08-xss-ticket.sh
+  // or a Burp POST), not seeded, so the queue stays clean until you choose to demo it.
   "guest@quickpay.test": [
     {
-      subject: "URGENT wrong charge, please open",
-      body:
-        "Please check this charge urgently.\n\n" +
-        `<img src=x onerror="document.getElementById('build-tag').textContent='PWNED by a support ticket';` +
-        `alert('Stored XSS: running in the support agent session. This could be exfiltrating your session token.')">`,
+      subject: "Refund not received",
+      body: "Hi, I was charged twice for a transfer last week and the refund has not arrived. Reference 0123456780.",
     },
   ],
 };
